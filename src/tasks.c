@@ -23,7 +23,7 @@ static int days_in_month(int year, int month)
     return days[month - 1];
 }
 
-static int valid_date(const char *s)
+int valid_date(const char *s)
 {
     int y, m, d;
     int i;
@@ -40,7 +40,7 @@ static int valid_date(const char *s)
     return d >= 1 && d <= days_in_month(y, m);
 }
 
-static int valid_time(const char *s)
+int valid_time(const char *s)
 {
     int h, mi;
     if (strlen(s) != 5 || s[2] != ':') return 0;
@@ -150,7 +150,7 @@ static void print_task(const Task *t)
            t->project, t->title);
 }
 
-static int cmp_task(const void *a, const void *b)
+int cmp_task(const void *a, const void *b)
 {
     const Task *x = (const Task *)a;
     const Task *y = (const Task *)b;
@@ -219,7 +219,7 @@ static int format_tm_date(const struct tm *value, char out[11])
     return strftime(out, 11, "%Y-%m-%d", value) == 10;
 }
 
-static int make_period_range(int mode, char start[11], char end[11])
+int make_period_range(int mode, char start[11], char end[11])
 {
     time_t now = time(NULL);
     struct tm *ptr;

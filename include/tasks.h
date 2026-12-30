@@ -21,6 +21,10 @@ int search_tasks(const Task tasks[], int count,
                  const char project[], const char keyword[],
                  int results[], int max_results);
 int export_tasks_sorted(const Task tasks[], int count, const char *filename);
+int valid_date(const char *s);
+int valid_time(const char *s);
+int make_period_range(int mode, char start[11], char end[11]);
+int cmp_task(const void *a, const void *b);
 
 /* عمليات القائمة التفاعلية */
 void add_task(Task tasks[], int *count);

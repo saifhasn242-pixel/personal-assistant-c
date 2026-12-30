@@ -3,6 +3,7 @@
 *.exe
 *.out
 assistant
+assistant_gui.exe
 
 # Runtime data files
 notes.txt

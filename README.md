@@ -14,7 +14,8 @@
 │   ├── common.c    # تنفيذ الأدوات المشتركة
 │   ├── notes.c     # إدارة الملاحظات (إضافة، عرض، بحث، تعديل، حفظ)
 │   ├── tasks.c     # إدارة المهام (إضافة، عرض حسب الفترة، بحث، تعديل، تصدير)
-│   └── main.c      # القائمة الرئيسية والحذف ونقطة البداية
+│   ├── main.c      # واجهة سطر الأوامر (CLI)
+│   └── gui_win32.c # الواجهة الرسومية لويندوز (Win32 API مع دعم العربية RTL)
 ├── Makefile
 └── .gitignore
 ```
@@ -30,14 +31,23 @@
 
 ## البناء والتشغيل
 
-```bash
-make
-./assistant
+### 1. الواجهة الرسومية على ويندوز (Win32 GUI - تدعم العربية بالكامل)
+
+```powershell
+mingw32-make gui
+.\assistant_gui.exe
 ```
 
 أو مباشرة عبر `gcc`:
 
+```powershell
+gcc -Wall -Wextra -std=c11 -Iinclude src/gui_win32.c src/common.c src/notes.c src/tasks.c -o assistant_gui.exe -mwindows -lcomctl32
+.\assistant_gui.exe
+```
+
+### 2. واجهة سطر الأوامر (CLI)
+
 ```bash
-gcc -Wall -Wextra -std=c11 -Iinclude src/*.c -o assistant
+make
 ./assistant
 ```
