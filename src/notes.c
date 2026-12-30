@@ -70,14 +70,7 @@ int save_notes(const Note notes[], int count)
         remove(tmp_file);
         return 0;
     }
-#ifdef _WIN32
-    remove(NOTES_FILE);
-#endif
-    if (rename(tmp_file, NOTES_FILE) != 0) {
-        remove(tmp_file);
-        return 0;
-    }
-    return 1;
+    return replace_file_from_tmp(tmp_file, NOTES_FILE);
 }
 
 int search_notes(const Note notes[], int count,
@@ -126,17 +119,17 @@ void add_note(Note notes[], int *count)
 
     printf("اسم المشروع: ");
     fflush(stdout);
-    read_line(n.project, sizeof n.project);
+    if (!read_line(n.project, sizeof n.project)) { printf("\nأُلغي الإدخال.\n"); return; }
     trim(n.project);
 
     printf("عنوان الملاحظة: ");
     fflush(stdout);
-    read_line(n.title, sizeof n.title);
+    if (!read_line(n.title, sizeof n.title)) { printf("\nأُلغي الإدخال.\n"); return; }
     trim(n.title);
 
     printf("نص الملاحظة: ");
     fflush(stdout);
-    read_line(n.text, sizeof n.text);
+    if (!read_line(n.text, sizeof n.text)) { printf("\nأُلغي الإدخال.\n"); return; }
 
     if (n.title[0] == '\0' && n.text[0] == '\0') {
         printf("لم تُحفظ: العنوان والنص فارغان.\n");

@@ -201,3 +201,37 @@ int split_fields(char *line, char *fields[], int max_fields)
     }
     return n;
 }
+
+int replace_file_from_tmp(const char *tmp_file, const char *target)
+{
+#ifdef _WIN32
+    size_t tlen = strlen(target);
+    char *bak_file = (char *)malloc(tlen + 5);
+    int had_orig = 0;
+
+    if (bak_file == NULL) {
+        (void)remove(tmp_file);
+        return 0;
+    }
+    memcpy(bak_file, target, tlen);
+    memcpy(bak_file + tlen, ".bak", 5);
+
+    (void)remove(bak_file);
+    had_orig = (rename(target, bak_file) == 0);
+    if (rename(tmp_file, target) != 0) {
+        if (had_orig) (void)rename(bak_file, target);
+        (void)remove(tmp_file);
+        free(bak_file);
+        return 0;
+    }
+    if (had_orig) (void)remove(bak_file);
+    free(bak_file);
+    return 1;
+#else
+    if (rename(tmp_file, target) != 0) {
+        (void)remove(tmp_file);
+        return 0;
+    }
+    return 1;
+#endif
+}

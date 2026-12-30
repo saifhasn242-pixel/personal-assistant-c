@@ -117,14 +117,7 @@ int save_tasks(const Task tasks[], int count)
         remove(tmp_file);
         return 0;
     }
-#ifdef _WIN32
-    remove(TASKS_FILE);
-#endif
-    if (rename(tmp_file, TASKS_FILE) != 0) {
-        remove(tmp_file);
-        return 0;
-    }
-    return 1;
+    return replace_file_from_tmp(tmp_file, TASKS_FILE);
 }
 
 int search_tasks(const Task tasks[], int count,
@@ -284,7 +277,8 @@ void show_tasks(const Task tasks[], int count)
         }
     } else if (mode == 4) {
         printf("التاريخ (YYYY-MM-DD): ");
-        read_line(date, sizeof date); trim(date);
+        if (!read_line(date, sizeof date)) { printf("\nأُلغي الإدخال.\n"); return; }
+        trim(date);
         if (!valid_date(date)) { printf("التاريخ غير صالح.\n"); return; }
         copy_str(start, sizeof start, date);
         copy_str(end, sizeof end, date);
@@ -400,25 +394,60 @@ void edit_task(Task tasks[], int count)
 int export_tasks_sorted(const Task tasks[], int count, const char *filename)
 {
     Task *copy;
+    size_t flen;
+    char *tmp_file;
     FILE *f;
     int i;
+    int ok;
+
+    flen = strlen(filename);
+    tmp_file = (char *)malloc(flen + 5);
+    if (tmp_file == NULL) return 0;
+    memcpy(tmp_file, filename, flen);
+    memcpy(tmp_file + flen, ".tmp", 5);
 
     copy = (Task *)malloc(sizeof(Task) * (count > 0 ? (size_t)count : 1));
-    if (copy == NULL) return 0;
+    if (copy == NULL) {
+        free(tmp_file);
+        return 0;
+    }
     if (count > 0) memcpy(copy, tasks, sizeof(Task) * (size_t)count);
     qsort(copy, (size_t)count, sizeof(Task), cmp_task);
 
-    f = fopen(filename, "w");
-    if (f == NULL) { free(copy); return 0; }
-
-    fprintf(f, "ID | DATE | TIME | STATE | PROJECT | TITLE\n");
-    for (i = 0; i < count; ++i) {
-        fprintf(f, "%d | %s | %s | %s | %s | %s\n",
-                copy[i].id, copy[i].date, copy[i].time,
-                copy[i].completed ? "DONE" : "OPEN",
-                copy[i].project, copy[i].title);
+    f = fopen(tmp_file, "w");
+    if (f == NULL) {
+        free(copy);
+        free(tmp_file);
+        return 0;
     }
-    fclose(f);
+
+    if (fprintf(f, "ID | DATE | TIME | STATE | PROJECT | TITLE\n") < 0) {
+        fclose(f);
+        remove(tmp_file);
+        free(copy);
+        free(tmp_file);
+        return 0;
+    }
+    for (i = 0; i < count; ++i) {
+        if (fprintf(f, "%d | %s | %s | %s | %s | %s\n",
+                    copy[i].id, copy[i].date, copy[i].time,
+                    copy[i].completed ? "DONE" : "OPEN",
+                    copy[i].project, copy[i].title) < 0) {
+            fclose(f);
+            remove(tmp_file);
+            free(copy);
+            free(tmp_file);
+            return 0;
+        }
+    }
     free(copy);
-    return 1;
+
+    if (fclose(f) != 0) {
+        remove(tmp_file);
+        free(tmp_file);
+        return 0;
+    }
+    ok = replace_file_from_tmp(tmp_file, filename);
+    free(tmp_file);
+    return ok;
 }

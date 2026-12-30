@@ -21,5 +21,6 @@ void print_inline(const char *s);
 int escape_field(const char *in, char *out, size_t outsz);
 void unescape_field(const char *in, char *out, size_t outsz);
 int split_fields(char *line, char *fields[], int max_fields);
+int replace_file_from_tmp(const char *tmp_file, const char *target);
 
 #endif /* COMMON_H */

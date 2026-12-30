@@ -9,3 +9,4 @@ notes.txt
 tasks.txt
 tasks_export.txt
 *.tmp
+*.bak
