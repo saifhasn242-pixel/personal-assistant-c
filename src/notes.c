@@ -70,6 +70,9 @@ int save_notes(const Note notes[], int count)
         remove(tmp_file);
         return 0;
     }
+#ifdef _WIN32
+    remove(NOTES_FILE);
+#endif
     if (rename(tmp_file, NOTES_FILE) != 0) {
         remove(tmp_file);
         return 0;

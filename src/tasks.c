@@ -117,6 +117,9 @@ int save_tasks(const Task tasks[], int count)
         remove(tmp_file);
         return 0;
     }
+#ifdef _WIN32
+    remove(TASKS_FILE);
+#endif
     if (rename(tmp_file, TASKS_FILE) != 0) {
         remove(tmp_file);
         return 0;
