@@ -41,22 +41,39 @@ int load_notes(Note notes[], int max_notes)
 
 int save_notes(const Note notes[], int count)
 {
-    FILE *f = fopen(NOTES_FILE, "w");
+    const char *tmp_file = NOTES_FILE ".tmp";
+    FILE *f = fopen(tmp_file, "w");
     int i;
 
     if (f == NULL) return 0;
-    fprintf(f, "#NOTES 1\n");
+    if (fprintf(f, "#NOTES 1\n") < 0) {
+        fclose(f);
+        remove(tmp_file);
+        return 0;
+    }
     for (i = 0; i < count; ++i) {
         char p[400], t[800], x[NOTE_TEXT_CAP * 2 + 1];
         if (!escape_field(notes[i].project, p, sizeof p) ||
             !escape_field(notes[i].title,   t, sizeof t) ||
             !escape_field(notes[i].text,    x, sizeof x)) {
             fclose(f);
+            remove(tmp_file);
             return 0;
         }
-        fprintf(f, "%d|%s|%s|%s\n", notes[i].id, p, t, x);
+        if (fprintf(f, "%d|%s|%s|%s\n", notes[i].id, p, t, x) < 0) {
+            fclose(f);
+            remove(tmp_file);
+            return 0;
+        }
     }
-    fclose(f);
+    if (fclose(f) != 0) {
+        remove(tmp_file);
+        return 0;
+    }
+    if (rename(tmp_file, NOTES_FILE) != 0) {
+        remove(tmp_file);
+        return 0;
+    }
     return 1;
 }
 

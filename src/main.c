@@ -80,11 +80,14 @@ int main(void)
             int read_status = read_int("", &choice);
 
             if (read_status) break;
-            if (feof(stdin)) {
-                save_notes(notes, note_count);
-                save_tasks(tasks, task_count);
-                printf("\nنهاية الإدخال. تم الحفظ والخروج.\n");
-                return 0;
+            if (feof(stdin) || ferror(stdin)) {
+                int saved_notes = save_notes(notes, note_count);
+                int saved_tasks = save_tasks(tasks, task_count);
+                if (saved_notes && saved_tasks)
+                    printf("\nنهاية الإدخال. تم الحفظ والخروج.\n");
+                else
+                    printf("\nنهاية الإدخال. تعذر حفظ بعض البيانات قبل الخروج.\n");
+                return (saved_notes && saved_tasks) ? 0 : 1;
             }
             printf("أدخل رقمًا من القائمة: ");
             fflush(stdout);
@@ -138,11 +141,15 @@ int main(void)
                 printf("فشل التصدير.\n");
             wait_enter();
             break;
-        case 0:
-            save_notes(notes, note_count);
-            save_tasks(tasks, task_count);
-            printf("تم الحفظ. إلى اللقاء.\n");
-            return 0;
+        case 0: {
+            int saved_notes = save_notes(notes, note_count);
+            int saved_tasks = save_tasks(tasks, task_count);
+            if (saved_notes && saved_tasks)
+                printf("تم الحفظ. إلى اللقاء.\n");
+            else
+                printf("تعذر حفظ بعض البيانات. إلى اللقاء.\n");
+            return (saved_notes && saved_tasks) ? 0 : 1;
+        }
         default:
             printf("اختيار غير معروف.\n");
             break;

@@ -88,22 +88,39 @@ int load_tasks(Task tasks[], int max_tasks)
 
 int save_tasks(const Task tasks[], int count)
 {
-    FILE *f = fopen(TASKS_FILE, "w");
+    const char *tmp_file = TASKS_FILE ".tmp";
+    FILE *f = fopen(tmp_file, "w");
     int i;
 
     if (f == NULL) return 0;
-    fprintf(f, "#TASKS 1\n");
+    if (fprintf(f, "#TASKS 1\n") < 0) {
+        fclose(f);
+        remove(tmp_file);
+        return 0;
+    }
     for (i = 0; i < count; ++i) {
         char p[400], t[800];
         if (!escape_field(tasks[i].project, p, sizeof p) ||
             !escape_field(tasks[i].title,   t, sizeof t)) {
             fclose(f);
+            remove(tmp_file);
             return 0;
         }
-        fprintf(f, "%d|%s|%s|%s|%s|%d\n",
-                tasks[i].id, p, t, tasks[i].date, tasks[i].time, tasks[i].completed);
+        if (fprintf(f, "%d|%s|%s|%s|%s|%d\n",
+                    tasks[i].id, p, t, tasks[i].date, tasks[i].time, tasks[i].completed) < 0) {
+            fclose(f);
+            remove(tmp_file);
+            return 0;
+        }
     }
-    fclose(f);
+    if (fclose(f) != 0) {
+        remove(tmp_file);
+        return 0;
+    }
+    if (rename(tmp_file, TASKS_FILE) != 0) {
+        remove(tmp_file);
+        return 0;
+    }
     return 1;
 }
 

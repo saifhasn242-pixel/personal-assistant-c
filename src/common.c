@@ -76,7 +76,7 @@ void wait_enter(void)
     char buf[256];
     printf("\nاضغط Enter للمتابعة...");
     fflush(stdout);
-    read_line(buf, sizeof buf);
+    (void)read_line(buf, sizeof buf);
 }
 
 int equals_ci(const char *a, const char *b)
