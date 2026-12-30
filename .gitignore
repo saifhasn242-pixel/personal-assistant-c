@@ -1,0 +1,10 @@
+# Compiled binaries and object files
+*.o
+*.exe
+*.out
+assistant
+
+# Runtime data files
+notes.txt
+tasks.txt
+tasks_export.txt
